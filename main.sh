@@ -13,6 +13,11 @@ source lib/connect.sh
 
 parse_args "$@"
 
+if (( DISCONNECT )); then
+  disconnect
+  exit 0
+fi
+
 if (( CONNECT && GEN )); then
     check_requirements "$protocol"
     WG_CONF="$output_file"
@@ -30,6 +35,10 @@ else
     run_flow "$protocol"
 fi
 
+
+
+
+  
 if (( CONNECT )); then
   if (( RANDOM_SERVER )); then
     if [[ "$protocol" == wireguard ]]; then

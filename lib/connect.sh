@@ -52,3 +52,38 @@ connect_random_wireguard() {
   local wg_iface=$(basename "$conf" .conf)
   sudo ufw allow out on "$wg_iface"
 } 
+
+disconnect() {
+  local disconnected=0
+
+  # WireGuard
+  if wg show 2>/dev/null | grep -q .; then
+    local iface
+    while IFS= read -r iface; do
+      # Only disconnect interfaces that match our configs
+      if ls proton-wg/*.conf 2>/dev/null | grep -q "$(basename "$iface").conf" 2>/dev/null; then
+        sudo wg-quick down "$iface"
+        echo "Disconnected WireGuard: $iface"
+        disconnected=1
+      fi
+    done < <(wg show 2>/dev/null | awk '{print $1}')
+  fi
+
+  # OpenVPN
+  if pgrep -f "openvpn.*--config" >/dev/null 2>&1; then
+    sudo pkill -f "openvpn.*--config"
+    echo "Disconnected OpenVPN"
+    disconnected=1
+  fi
+
+  # Clean up ufw rules
+  if (( disconnected )); then
+    sudo ufw delete allow out on tun0 2>/dev/null
+    sudo ufw delete allow out on wg0 2>/dev/null
+  fi
+
+  if (( ! disconnected )); then
+    echo "No active VPN connection found" >&2
+    return 1
+  fi
+}   

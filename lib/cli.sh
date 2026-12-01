@@ -7,6 +7,7 @@ parse_args() {
   RANDOM_SERVER=0
   CONNECT=0
   GEN=0
+  DISCONNECT=0
   ALL_SERVERS=0
 
   while (($#)); do
@@ -46,6 +47,10 @@ parse_args() {
         GEN=1
         shift
         ;;
+      -d|--disconnect)
+        DISCONNECT=1
+        shift
+        ;;   
       --all-servers)
         ALL_SERVERS=1
         shift
@@ -61,10 +66,17 @@ parse_args() {
         ;;
     esac
   done
-
+  
+  
+  
+  
+  if (( DISCONNECT )); then
+    return 0
+  fi
   if (( CONNECT && ! GEN )); then
     return 0
   fi
+  
 
   case "$protocol" in
     openvpn|wireguard) ;;
@@ -99,12 +111,14 @@ Options:
   --no-ipv6           Add the OpenVPN IPv6-disable settings
   --no-dns-leak       Add the OpenVPN DNS settings
   --connect           Dial (config must exist unless --gen)
+  -d, --disconnect Disconnect active VPN (auto-detect protocol)
   --gen               Generate config before connecting
   -h, --help          Show this help
 
 Modes:
   generate only:        ./main.sh -p openvpn
   connect only:         ./main.sh -p openvpn --connect
+  disconnect:           ./main.sh -d   
   generate + connect:   ./main.sh -p openvpn --connect --gen
 EOF
 }   
