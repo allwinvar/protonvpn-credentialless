@@ -79,8 +79,8 @@ disconnect() {
   fi
 
   if (( disconnected )); then
-    sudo ufw delete allow out on tun0 2>/dev/null || true
-    sudo ufw delete allow out on wg0 2>/dev/null || true
+    sudo ufw delete allow out on tun0 2>&1 | grep -v "non-existent" || true
+    sudo ufw delete allow out on wg0 2>&1 | grep -v "non-existent" || true   
   fi
 
   if (( ! disconnected )); then
