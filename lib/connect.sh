@@ -63,7 +63,7 @@ disconnect() {
     local iface
     while IFS= read -r iface; do
       [[ -n "$iface" ]] || continue
-      sudo wg-quick down "$iface"
+      sudo wg-quick down "proton-wg/$iface.conf"   
       echo "Disconnected WireGuard: $iface"
       disconnected=1
     done <<< "$wg_ifaces"
