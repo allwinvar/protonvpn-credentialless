@@ -2,7 +2,7 @@
 set -euo pipefail
 
 REPO="https://raw.githubusercontent.com/allwinvar/protonvpn-credentialless/main"
-SCRIPT_NAME="protonvpn-credentialless.sh"   # adjust to your actual script filename
+SCRIPT_NAME="main.sh"   # adjust to your actual script filename
 INSTALL_PATH="/usr/local/bin/protonvpn-free"
 
 echo "Installing protonvpn-credentialless..."
