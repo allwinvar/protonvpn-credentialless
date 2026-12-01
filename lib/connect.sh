@@ -56,9 +56,8 @@ connect_random_wireguard() {
 disconnect() {
   local disconnected=0
   local wg_ifaces
-  wg_ifaces=$(sudo wg show 2>/dev/null | awk 'NR>1{print $1}')
+  wg_ifaces=$(sudo wg show 2>/dev/null | awk '!/^ / && NF{print}')
 
-  # WireGuard
   if [[ -n "$wg_ifaces" ]]; then
     local iface
     while IFS= read -r iface; do
@@ -73,17 +72,15 @@ disconnect() {
     done <<< "$wg_ifaces"
   fi
 
-  # OpenVPN
   if pgrep -f "openvpn.*--config" >/dev/null 2>&1; then
     sudo pkill -f "openvpn.*--config"
     echo "Disconnected OpenVPN"
     disconnected=1
   fi
 
-  # Clean up ufw rules
   if (( disconnected )); then
-    sudo ufw delete allow out on tun0 2>/dev/null
-    sudo ufw delete allow out on wg0 2>/dev/null
+    sudo ufw delete allow out on tun0 2>/dev/null || true
+    sudo ufw delete allow out on wg0 2>/dev/null || true
   fi
 
   if (( ! disconnected )); then
