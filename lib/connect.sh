@@ -55,18 +55,19 @@ connect_random_wireguard() {
 
 disconnect() {
   local disconnected=0
+  local wg_ifaces
+  wg_ifaces=$(sudo wg show 2>/dev/null | awk '{print $1}')
 
   # WireGuard
-  if wg show 2>/dev/null | grep -q .; then
+  if [[ -n "$wg_ifaces" ]]; then
     local iface
     while IFS= read -r iface; do
-      # Only disconnect interfaces that match our configs
       if ls proton-wg/*.conf 2>/dev/null | grep -q "$(basename "$iface").conf" 2>/dev/null; then
         sudo wg-quick down "$iface"
         echo "Disconnected WireGuard: $iface"
         disconnected=1
       fi
-    done < <(wg show 2>/dev/null | awk '{print $1}')
+    done <<< "$wg_ifaces"
   fi
 
   # OpenVPN
