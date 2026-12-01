@@ -56,7 +56,7 @@ connect_random_wireguard() {
 disconnect() {
   local disconnected=0
   local wg_ifaces
-  wg_ifaces=$(sudo wg show 2>/dev/null | awk '!/^ / && NF{print}')
+    wg_ifaces=$(sudo wg show 2>/dev/null | awk '/^interface:/{print $2}')   
 
   if [[ -n "$wg_ifaces" ]]; then
     local iface
