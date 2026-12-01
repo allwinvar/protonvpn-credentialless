@@ -66,11 +66,11 @@ disconnect() {
       if [[ -f "proton-wg/$iface.conf" ]]; then
         sudo wg-quick down "proton-wg/$iface.conf"
       else
-        sudo ip link set "$iface" down
+        sudo ip link set "$iface" down 2>/dev/null || true
       fi
       echo "Disconnected WireGuard: $iface"
       disconnected=1
-    done <<< "$wg_ifaces"   
+    done <<< "$wg_ifaces"
   fi
 
   # OpenVPN
@@ -90,4 +90,4 @@ disconnect() {
     echo "No active VPN connection found" >&2
     return 1
   fi
-}    
+}   
