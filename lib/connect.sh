@@ -63,10 +63,14 @@ disconnect() {
     local iface
     while IFS= read -r iface; do
       [[ -n "$iface" ]] || continue
-      sudo wg-quick down "proton-wg/$iface.conf"   
+      if [[ -f "proton-wg/$iface.conf" ]]; then
+        sudo wg-quick down "proton-wg/$iface.conf"
+      else
+        sudo ip link set "$iface" down
+      fi
       echo "Disconnected WireGuard: $iface"
       disconnected=1
-    done <<< "$wg_ifaces"
+    done <<< "$wg_ifaces"   
   fi
 
   # OpenVPN
