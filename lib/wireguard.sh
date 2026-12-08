@@ -96,7 +96,8 @@ EOF
 
 generate_all_wireguard_configs() {
   mkdir -p proton-wg
-  local cutoff=$(date -u -d "7 days ago" +"%Y-%m-%dT%H:%M:%SZ")
+  #local cutoff=$(date -u -d "365 days ago" +"%Y-%m-%dT%H:%M:%SZ")   
+  local cutoff=$(date -u -d "1 year ago" +"%Y-%m-%dT%H:%M:%SZ")   
 
   while IFS= read -r selected_server; do
     selected=$selected_server
