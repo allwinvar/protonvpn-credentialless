@@ -1,0 +1,49 @@
+
+digraph LogicalServers {
+
+    rankdir=LR;
+    splines=ortho;
+    nodesep=0.8;
+    ranksep=1.2;
+
+    node [
+        shape=box,
+        style="rounded,filled",
+        fillcolor="#EAF2F8",
+        color="#2874A6",
+        fontname="Arial"
+    ];
+
+    edge [
+        color="#566573",
+        penwidth=1.5,
+        arrowsize=0.8,
+        fontname="Arial",
+        fontsize=10
+    ];
+
+    LS      [label="Logical Servers"];
+    VPN     [label="VPN credentials"];
+    KEY     [label="Key"];
+    CL      [label="Credentialless"];
+    SESSION [label="Session"];
+    CERT    [label="Register\nCertificate"];
+
+    // Session: x_pm_uid fan-out
+    SESSION -> LS   [label="x_pm_uid"];
+    SESSION -> CL   [label="x_pm_uid"];
+    SESSION -> KEY  [label="x_pm_uid"];
+    SESSION -> CERT [label="x_pm_uid"];
+
+    // Session: separate access_token wire
+    SESSION -> CL [label="access_token"];
+
+    // Credentialless access token fan-out
+    CL -> VPN  [label="credentialless_access_token"];
+    CL -> KEY  [label="credentialless_access_token"];
+    CL -> CERT [label="credentialless_access_token"];
+    CL -> LS   [label="credentialless_access_token"];
+
+    // Key public key
+    KEY -> CERT [label="ec_pub64"];
+}

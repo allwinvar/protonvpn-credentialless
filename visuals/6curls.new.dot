@@ -1,0 +1,60 @@
+
+digraph LogicalServers {
+    rankdir=LR;
+    splines=polyline;
+    nodesep=0.8;
+    ranksep=1.3;
+
+    node [
+        shape=box,
+        style="rounded,filled",
+        fillcolor="#EAF2F8",
+        color="#2874A6",
+        fontname="Arial"
+    ];
+
+    edge [
+        fontname="Arial",
+        fontsize=10,
+        color="#566573",
+        penwidth=1.5,
+        arrowsize=0.8
+    ];
+
+    LS      [label="Logical Servers"];
+    VPN     [label="VPN credentials"];
+    KEY     [label="Key"];
+    CL      [label="Credentialless"];
+    SESSION [label="Session"];
+    CERT    [label="Register\nCertificate"];
+
+    // x_pm_uid: one wire, five branches
+    SESSION -> J_UID [label="x_pm_uid"];
+    J_UID [shape=point, width=0.08, label=""];
+
+    J_UID -> LS;
+    J_UID -> VPN;
+    J_UID -> KEY;
+    J_UID -> CL;
+    J_UID -> CERT;
+
+    // access_token: one separate connection
+    SESSION -> CL [label="access_token"];
+
+    // CAT: one wire, four branches
+    CL -> J_CAT [label="credentialless_access_token"];
+    J_CAT [shape=point, width=0.08, label=""];
+
+    J_CAT -> LS;
+    J_CAT -> VPN;
+    J_CAT -> KEY;
+    J_CAT -> CERT;
+
+    // Server details
+    LS -> CERT [label="servername"];
+    LS -> CERT [label="server_ip"];
+    LS -> CERT [label="server_pub"];
+
+    // Public key
+    KEY -> CERT [label="ec_pub64"];
+}
