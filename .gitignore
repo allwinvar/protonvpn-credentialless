@@ -1,4 +1,5 @@
-cookie.jar
-*.json
-proton.ovpn
+*.ovpn
 *.conf
+*.json
+*.jar
+!proton-sample.ovpn
