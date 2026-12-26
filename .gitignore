@@ -3,3 +3,4 @@
 *.json
 *.jar
 !proton-sample.ovpn
+.github/aw/
