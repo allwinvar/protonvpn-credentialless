@@ -33,7 +33,6 @@ engine:
   model-catalog: false
   env:
     GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-    GEMINI_MODEL: gemini-3.5-flash-lite
 pre-agent-steps:
   - name: Create Gemini policy
     run: |
