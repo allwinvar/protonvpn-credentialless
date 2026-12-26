@@ -1,3 +1,4 @@
+# Agent: Issue → Code → Test → PR
 ---
 name: LLM Issues to PR
 max-daily-ai-credits: -1
@@ -44,16 +45,32 @@ pre-agent-steps:
       echo 'priority = 950' >> ~/.gemini/policies/shell.toml
   - name: Start LiteLLM proxy
     run: |
-      pip install litellm
+      pip install litellm==1.79.0
       cat > /tmp/litellm_config.yaml << 'LITEOF'
       model_list:
         - model_name: free
           litellm_params:
-            model: google/gemma-4
+            model: google/gemini-3.5-flash-lite
             api_key: os.environ/GEMINI_API_KEY
         - model_name: free
           litellm_params:
-            model: google/gemini-3.5-flash-lite
+            model: google/gemini-3.1-flash-lite
+            api_key: os.environ/GEMINI_API_KEY
+        - model_name: free
+          litellm_params:
+            model: groq/openai/gpt-oss-120b
+            api_key: os.environ/GROQ_API_KEY
+        - model_name: free
+          litellm_params:
+            model: groq/qwen/qwen3.8-27b
+            api_key: os.environ/GROQ_API_KEY
+        - model_name: free
+          litellm_params:
+            model: groq/openai/gpt-oss-20b
+            api_key: os.environ/GROQ_API_KEY
+        - model_name: free
+          litellm_params:
+            model: google/gemini-4-hydrogen
             api_key: os.environ/GEMINI_API_KEY
         - model_name: free
           litellm_params:
@@ -65,7 +82,7 @@ pre-agent-steps:
             api_key: os.environ/GEMINI_API_KEY
         - model_name: free
           litellm_params:
-            model: google/gemini-3-flash
+            model: google/gemini-3-flash-preview
             api_key: os.environ/GEMINI_API_KEY
         - model_name: free
           litellm_params:
@@ -73,10 +90,14 @@ pre-agent-steps:
             api_key: os.environ/GEMINI_API_KEY
         - model_name: free
           litellm_params:
-            model: groq/llama-3.3-70b
-            api_key: os.environ/GROQ_API_KEY
+            model: google/gemma-4-31b-it
+            api_key: os.environ/GEMINI_API_KEY
+        - model_name: free
+          litellm_params:
+            model: google/gemma-4-26b-a4b-it
+            api_key: os.environ/GEMINI_API_KEY
       router_settings:
-        routing_strategy: simple-shuffle
+        routing_strategy: simple-sequential
         num_retries: 3
         fallbacks:
           - free: ["free"]
@@ -87,7 +108,6 @@ pre-agent-steps:
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
 ---
-# Agent: Issue → Code → Test → PR
 
 ## Trigger
 Only act if label is `ready` AND the issue is open. Otherwise stop immediately.   
