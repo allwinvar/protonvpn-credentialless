@@ -15,6 +15,8 @@ run() {
     echo
 }
 
+run "help flag -h"     ./main.sh -h
+run "help flag --help" ./main.sh --help
 run "gen openvpn"    ./main.sh -p openvpn
 run "gen wireguard"  ./main.sh -p wireguard
 run "connect openvpn"    ./main.sh -p openvpn --connect
