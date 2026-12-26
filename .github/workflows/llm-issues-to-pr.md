@@ -34,6 +34,15 @@ engine:
   env:
     GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
     GEMINI_MODEL: gemini-3.5-flash-lite
+pre-agent-steps:
+  - name: Create Gemini policy
+    run: |
+      mkdir -p ~/.gemini/policies
+      echo '[[rule]]' >> ~/.gemini/policies/shell.toml
+      echo 'toolName = "run_shell_command"' >> ~/.gemini/policies/shell.toml
+      echo 'commandPrefix = ["export"]' >> ~/.gemini/policies/shell.toml
+      echo 'decision = "allow"' >> ~/.gemini/policies/shell.toml
+      echo 'priority = 950' >> ~/.gemini/policies/shell.toml
 ---
 
 # Agent: Issue → Code → Test → PR
