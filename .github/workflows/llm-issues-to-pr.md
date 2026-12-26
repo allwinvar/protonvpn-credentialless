@@ -1,5 +1,7 @@
 ---
 name: LLM Issues to PR
+max-daily-ai-credits: 20K   # raise it
+#max-daily-ai-credits: -1    # disable entirely
 model-routing: false
 description: Agent on labeled issue using Gemini
 on:
