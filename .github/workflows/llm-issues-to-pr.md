@@ -45,9 +45,18 @@ Only act if label is `ready`. Otherwise stop immediately.
 2. Create branch `agent/issue-<N>`.
 3. Write code to fix the issue.
 4. Write tests in `tests/`.
+<<<<<<< HEAD
+5. Run tests.
+6. Push and open PR with `Closes #<N>`.   
+7. If tests failed, fix and go back to 5 (max 5 retries, same branch/PR).    
+
+## Rules
+- Never force-push.
+=======
 5. Run tests. If failing, fix and retry (max 5).
 6. Push and open PR with `Closes #<N>`.
 
 ## Rules
 - Never force-push.
 - Never open PR if tests fail.
+>>>>>>> origin/master
