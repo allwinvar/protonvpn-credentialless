@@ -38,7 +38,7 @@ engine:
 # Agent: Issue → Code → Test → PR
 
 ## Trigger
-Only act if label is `ready`. Otherwise stop immediately.
+Only act if label is `ready` AND the issue is open. Otherwise stop immediately.   
 
 ## Steps
 1. Read the issue.
