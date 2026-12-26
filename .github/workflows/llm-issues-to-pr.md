@@ -58,7 +58,6 @@ pre-agent-steps:
             api_key: os.environ/GROQ_API_KEY
         - model_name: free
           litellm_params:
-            model: openrouter/google/gemini-3.8-flash:free
             api_key: os.environ/OPENROUTER_API_KEY
       router_settings:
         routing_strategy: simple-shuffle
