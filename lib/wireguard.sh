@@ -90,8 +90,6 @@ PersistentKeepalive = 25
 EOF
 
   echo "WireGuard conf saved to $WG_CONF"
-  echo -e "\e[36m\$ sudo wg-quick up $WG_CONF\e[0m"
-  echo -e "\e[36m\$ sudo wg-quick down $WG_CONF\e[0m"
 }
 
 generate_all_wireguard_configs() {
