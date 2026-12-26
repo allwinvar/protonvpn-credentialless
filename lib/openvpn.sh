@@ -52,5 +52,4 @@ for logical_server_b64 in $(echo "$logical_servers_response" | jq -r '.[] | @bas
 done
 
 echo "OpenVPN conf was created with success!"
-echo -e "\e[36m$ sudo openvpn --config $OVPN_CONF\e[0m"
 }
