@@ -102,23 +102,36 @@ parse_args() {
 
 print_help() {
   cat <<'EOF'
-Usage: ./main.sh --protocol openvpn|wireguard [options]
+ProtonVPN Credentialless Client
+
+Description:
+  Generates OpenVPN or WireGuard VPN configuration files and optionally connects 
+  to ProtonVPN using anonymous/credentialless guest authentication without 
+  requiring a pre-existing ProtonVPN account.
+
+Required Arguments:
+  --protocol openvpn|wireguard    VPN protocol to use (required unless using -d/--disconnect or -h/--help)
 
 Options:
-  --server TEXT       Server name or city to select
-  -r, --random        Pick a random server
-  --output PATH       Config output path
-  --no-ipv6           Add the OpenVPN IPv6-disable settings
-  --no-dns-leak       Add the OpenVPN DNS settings
-  --connect           Dial (config must exist unless --gen)
-  -d, --disconnect Disconnect active VPN (auto-detect protocol)
-  --gen               Generate config before connecting
-  -h, --help          Show this help
+  --server TEXT                   Server name or city to select
+  -r, --random                    Pick a random server
+  --output PATH                   Config output path
+  --no-ipv6                       Add the OpenVPN IPv6-disable settings
+  --no-dns-leak                   Add the OpenVPN DNS settings
+  --connect                       Dial/connect (config must exist unless --gen)
+  -d, --disconnect                Disconnect active VPN (auto-detect protocol)
+  --gen                           Generate config before connecting
+  -h, --help                      Show this help message and exit
+
+Environment Variables:
+  CURL_VERBOSE                    Enable verbose output for curl requests
+  CURL_NO_SILENT                  Disable silent mode for curl requests
+  VERB                            OpenVPN verbosity level (default: 1)
 
 Modes:
-  generate only:        ./main.sh -p openvpn
-  connect only:         ./main.sh -p openvpn --connect
-  disconnect:           ./main.sh -d   
-  generate + connect:   ./main.sh -p openvpn --connect --gen
+  generate only:                  ./main.sh -p openvpn
+  connect only:                   ./main.sh -p openvpn --connect
+  disconnect:                     ./main.sh -d   
+  generate + connect:             ./main.sh -p openvpn --connect --gen
 EOF
 }   
