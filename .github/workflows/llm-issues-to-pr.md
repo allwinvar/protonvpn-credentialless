@@ -42,6 +42,36 @@ pre-agent-steps:
       echo 'commandPrefix = ["export"]' >> ~/.gemini/policies/shell.toml
       echo 'decision = "allow"' >> ~/.gemini/policies/shell.toml
       echo 'priority = 950' >> ~/.gemini/policies/shell.toml
+pre-agent-steps:
+  - name: Start LiteLLM proxy
+    run: |
+      pip install litellm
+      cat > /tmp/litellm_config.yaml << 'EOF'
+      model_list:
+        - model_name: free
+          litellm_params:
+            model: google/gemini-3.5-flash-lite
+            api_key: os.environ/GEMINI_API_KEY
+        - model_name: free
+          litellm_params:
+            model: groq/llama-3.3-70b
+            api_key: os.environ/GROQ_API_KEY
+        - model_name: free
+          litellm_params:
+            model: openrouter/google/gemini-3.8-flash:free
+            api_key: os.environ/OPENROUTER_API_KEY
+      router_settings:
+        routing_strategy: simple-shuffle
+        num_retries: 2
+        fallbacks:
+          - free: ["free"]
+      EOF
+      litellm --config /tmp/litellm_config.yaml --port 4000 &
+      sleep 5
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
 ---
 
 # Agent: Issue → Code → Test → PR
