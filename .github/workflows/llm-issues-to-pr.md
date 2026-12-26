@@ -1,3 +1,4 @@
+
 ---
 name: LLM Issues to PR
 max-daily-ai-credits: -1
@@ -17,7 +18,7 @@ network: defaults
 tools:
   github:
     toolsets: [issues, pull_requests]
-  bash: [":*"]   
+  bash: [":*"]
 safe-outputs:
   create-pull-request:
     draft: false
@@ -42,37 +43,51 @@ pre-agent-steps:
       echo 'commandPrefix = ["export"]' >> ~/.gemini/policies/shell.toml
       echo 'decision = "allow"' >> ~/.gemini/policies/shell.toml
       echo 'priority = 950' >> ~/.gemini/policies/shell.toml
-pre-agent-steps:
   - name: Start LiteLLM proxy
     run: |
       pip install litellm
-      cat > /tmp/litellm_config.yaml << 'EOF'
+      cat > /tmp/litellm_config.yaml << 'LITEOF'
       model_list:
+        - model_name: free
+          litellm_params:
+            model: google/gemma-4
+            api_key: os.environ/GEMINI_API_KEY
         - model_name: free
           litellm_params:
             model: google/gemini-3.5-flash-lite
             api_key: os.environ/GEMINI_API_KEY
         - model_name: free
           litellm_params:
-            model: groq/llama-3.3-70b
-            api_key: os.environ/GROQ_API_KEY
+            model: google/gemini-3.8-flash
+            api_key: os.environ/GEMINI_API_KEY
         - model_name: free
           litellm_params:
-            api_key: os.environ/OPENROUTER_API_KEY
+            model: google/gemini-3.6-flash
+            api_key: os.environ/GEMINI_API_KEY
+        - model_name: free
+          litellm_params:
+            model: google/gemini-3-flash
+            api_key: os.environ/GEMINI_API_KEY
+        - model_name: free
+          litellm_params:
+            model: google/gemini-2.5-flash-lite
+            api_key: os.environ/GEMINI_API_KEY
+        - model_name: free
+          litellm_params:
+            model: groq/llama-3.3-70b
+            api_key: os.environ/GROQ_API_KEY
       router_settings:
         routing_strategy: simple-shuffle
-        num_retries: 2
+        num_retries: 3
         fallbacks:
           - free: ["free"]
-      EOF
+      LITEOF
       litellm --config /tmp/litellm_config.yaml --port 4000 &
       sleep 5
     env:
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
-      OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
 ---
-
 # Agent: Issue → Code → Test → PR
 
 ## Trigger
