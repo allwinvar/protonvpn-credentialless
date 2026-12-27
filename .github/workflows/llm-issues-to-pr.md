@@ -9,7 +9,6 @@ on:
   workflow_dispatch:
 env:
   GOOGLE_GEMINI_BASE_URL: http://localhost:4000
-    GEMINI_MODEL: free
 permissions:
   contents: read
   issues: read
