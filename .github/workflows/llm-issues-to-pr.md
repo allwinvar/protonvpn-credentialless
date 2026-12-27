@@ -1,5 +1,5 @@
-# Agent: Issue → Code → Test → PR
 ---
+# Agent: Issue → Code → Test → PR
 name: LLM Issues to PR
 max-daily-ai-credits: -1
 model-routing: false
@@ -108,6 +108,7 @@ pre-agent-steps:
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
 ---
+# Agent: Issue → Code → Test → PR
 
 ## Trigger
 Only act if label is `ready` AND the issue is open. Otherwise stop immediately.   
