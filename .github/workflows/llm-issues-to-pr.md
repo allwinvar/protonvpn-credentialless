@@ -30,6 +30,7 @@ safe-outputs:
     engine: false
 engine:
   id: gemini
+  base-url: http://localhost:4000/v1
   model-catalog: false
   env:
     GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
