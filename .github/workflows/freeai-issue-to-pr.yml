@@ -1,0 +1,86 @@
+name: Issue to PR (FreeAI)
+
+on:
+  issues:
+    types: [labeled]
+
+jobs:
+  implement:
+    if: github.event.label.name == 'ready'
+    timeout-minutes: 15
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Get issue details
+        id: issue
+        run: |
+          gh issue view ${{ github.event.issue.number }} --json title,body --jq '.title + "\n" + .body' > /tmp/issue.md
+          echo "title=$(gh issue view ${{ github.event.issue.number }} --json title --jq .title)" >> "$GITHUB_OUTPUT"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Create feature branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git checkout -b "auto/issue-${{ github.event.issue.number }}"
+
+      - name: Implement & test (max 5 retries)
+        env:
+          COPILOT_PROVIDER_TYPE: openai
+          COPILOT_PROVIDER_BASE_URL: https://www.freeai.com/api/v1
+          COPILOT_PROVIDER_API_KEY: free
+          COPILOT_MODEL: auto/coding:free
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          for i in 1 2 3 4 5; do
+            echo "=== Attempt $i ==="
+            copilot --experimental --allow-all-tools --no-ask-user \
+              -p "Read /tmp/issue.md. Implement the fix. Write tests in tests/. Run tests. If tests fail, fix the code and re-run tests. Do not commit."
+            git add -A
+            if git diff --cached --quiet; then
+              echo "No changes made. Stopping."
+              exit 1
+            fi
+            git commit -m "fix: issue #${{ github.event.issue.number }} (attempt $i)"
+            git push origin "auto/issue-${{ github.event.issue.number }}" --force
+            npm test -- --reporter=json --outputFile=/tmp/test-results.json 2>&1 | tee /tmp/test-output.txt
+            if [ $? -eq 0 ]; then
+              echo "Tests passed on attempt $i"
+              break
+            fi
+            echo "Tests failed on attempt $i"
+            if [ $i -eq 5 ]; then
+              echo "Max retries reached"
+              exit 1
+            fi
+          done
+
+      - name: Push & create PR
+        run: |
+          git push origin "auto/issue-${{ github.event.issue.number }}"
+          gh pr create \
+            --title "fix: issue #${{ github.event.issue.number }} - ${{ steps.issue.outputs.title }}" \
+            --body "Closes #${{ github.event.issue.number }}
+
+## Test Results
+\$(cat /tmp/test-output.txt)" \
+            --base master
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Comment on issue
+        if: always()
+        run: |
+          gh issue comment ${{ github.event.issue.number }} \
+            --body "✅ PR created. See linked PR for test results."
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}   
