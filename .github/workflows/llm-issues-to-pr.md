@@ -104,7 +104,19 @@ pre-agent-steps:
         num_retries: 3
         fallbacks:
           - free: ["free"]
-      LITEOF
+        model_group_alias:
+          gemini-3.8-flash: free
+          gemini-3.5-flash-lite: free
+          gemini-3.1-flash-lite: free
+          gemini-2.5-flash-lite: free
+          gemini-3-flash-preview: free
+          gemini-3.6-flash: free
+          gemini-4-hydrogen: free
+          gemma-4-31b-it: free
+          gemma-4-26b-a4b-it: free
+          groq/openai/gpt-oss-120b: free
+          groq/qwen/qwen3.8-27b: free
+          groq/openai/gpt-oss-20b: free      LITEOF
       litellm --config /tmp/litellm_config.yaml --port 4000 &
       sleep 5
     env:
