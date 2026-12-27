@@ -7,7 +7,7 @@ on:
 
 jobs:
   implement:
-    if: github.event.label.name == 'ready'
+    if: github.event.label.name == 'ready' || github.event_name == 'workflow_dispatch'
     timeout-minutes: 15
     runs-on: ubuntu-latest
     permissions:
