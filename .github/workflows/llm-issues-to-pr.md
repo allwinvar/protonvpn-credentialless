@@ -5,6 +5,8 @@ model-routing: false
 description: Agent on labeled issue using Gemini
 on:
   issues:
+env:
+  GOOGLE_GEMINI_BASE_URL: http://localhost:4000
     types: [labeled]
   workflow_dispatch:
 permissions:
