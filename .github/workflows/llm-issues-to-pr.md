@@ -9,6 +9,7 @@ on:
   workflow_dispatch:
 env:
   GOOGLE_GEMINI_BASE_URL: http://localhost:4000
+    GEMINI_MODEL: free
 permissions:
   contents: read
   issues: read
@@ -36,6 +37,7 @@ engine:
   env:
     GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
     GOOGLE_GEMINI_BASE_URL: http://localhost:4000
+    GEMINI_MODEL: free
 pre-agent-steps:
   - name: Create Gemini policy
     run: |
