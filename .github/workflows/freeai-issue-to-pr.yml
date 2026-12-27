@@ -89,16 +89,6 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}   
 
-## Test Results
-
-$(cat /tmp/test-output.txt)"
-          gh pr create \
-            --title "fix: issue #$ISSUE_NUMBER - ${{ steps.issue.outputs.title }}" \
-            --body "$BODY" \
-            --base "${{ github.event.repository.default_branch }}"
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
       - name: Comment on issue
         if: success()
         run: |
