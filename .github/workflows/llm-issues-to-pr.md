@@ -1,5 +1,4 @@
 ---
-# Agent: Issue → Code → Test → PR
 name: LLM Issues to PR
 max-daily-ai-credits: -1
 model-routing: false
