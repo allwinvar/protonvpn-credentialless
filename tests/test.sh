@@ -15,16 +15,49 @@ run() {
     echo
 }
 
+# Help flags (must pass)
 run "help flag -h"     ./main.sh -h
 run "help flag --help" ./main.sh --help
-run "gen openvpn"    ./main.sh -p openvpn
-run "gen wireguard"  ./main.sh -p wireguard
-run "gen wg shorthand"  ./main.sh -p wg
-run "gen ovpn shorthand"  ./main.sh -p ovpn
-run "connect openvpn"    ./main.sh -p openvpn --connect
-run "connect wireguard"  ./main.sh -p wireguard --connect
-run "gen+connect openvpn"    ./main.sh -p openvpn --connect --gen
-run "gen+connect wireguard"  ./main.sh -p wireguard --connect --gen
-run "gen random wireguard" ./main.sh -p wireguard -r 
+
+# New format: vpn generate
+run "gen openvpn (new)"    ./main.sh vpn generate -p openvpn
+run "gen wireguard (new)"  ./main.sh vpn generate -p wireguard
+run "gen wg shorthand (new)"  ./main.sh vpn generate -p wg
+run "gen ovpn shorthand (new)"  ./main.sh vpn generate -p ovpn
+
+# Old format: bare flags (backward compatible - still work)
+run "gen openvpn (old)"    ./main.sh -p openvpn
+run "gen wireguard (old)"  ./main.sh -p wireguard
+run "gen wg shorthand (old)"  ./main.sh -p wg
+run "gen ovpn shorthand (old)"  ./main.sh -p ovpn
+
+# New format: vpn connect
+run "connect openvpn (new)"    ./main.sh vpn connect -p openvpn
+run "connect wireguard (new)"  ./main.sh vpn connect -p wireguard
+
+# Old format: bare connect (backward compatible)
+run "connect openvpn (old)"    ./main.sh -p openvpn --connect
+run "connect wireguard (old)"  ./main.sh -p wireguard --connect
+
+# New format: gen+connect
+run "gen+connect openvpn (new)"    ./main.sh vpn generate -p openvpn --connect --gen
+run "gen+connect wireguard (new)"  ./main.sh vpn generate -p wireguard --connect --gen
+
+# Old format: gen+connect (backward compatible)
+run "gen+connect openvpn (old)"    ./main.sh -p openvpn --connect --gen
+run "gen+connect wireguard (old)"  ./main.sh -p wireguard --connect --gen
+
+# New format: random
+run "gen random wireguard (new)" ./main.sh vpn generate -p wireguard -r
+
+# Old format: random (backward compatible)
+run "gen random wireguard (old)" ./main.sh -p wireguard -r
+
+# Error: no protocol specified
+run "error no protocol" ./main.sh 2>/dev/null && echo "FAIL: should have errored" || ((PASS++))
+
+# vpn disconnect with protocol
+run "vpn disconnect with protocol" ./main.sh vpn disconnect -p openvpn
+
 echo "Passed: $PASS  Failed: $FAIL"
 [[ $FAIL -eq 0 ]] || exit 1
