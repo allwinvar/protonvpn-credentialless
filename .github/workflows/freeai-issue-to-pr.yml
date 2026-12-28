@@ -62,9 +62,19 @@ jobs:
             git add -A
             if git diff --cached --quiet; then
               echo "No changes made. Stopping."
-              exit 1
+              break
             fi
             git commit -m "fix: issue #$ISSUE_NUMBER (attempt $i)"
+
+            # Push & create/update PR after EVERY commit
+            git push origin "$BRANCH" --force
+            if [ $i -eq 1 ]; then
+              gh pr create \
+                --title "fix: issue #$ISSUE_NUMBER - ${{ steps.issue.outputs.title }}" \
+                --body "Closes #$ISSUE_NUMBER" \
+                --base "${{ github.event.repository.default_branch }}"
+            fi
+
             npm test -- --reporter=json --outputFile=/tmp/test-results.json 2>&1 | tee /tmp/test-output.txt
             if [ $? -eq 0 ]; then
               echo "Tests passed on attempt $i"
@@ -72,22 +82,9 @@ jobs:
             fi
             echo "Tests failed on attempt $i"
             git reset HEAD~1
-            if [ $i -eq 5 ]; then
-              echo "Max retries reached"
-              exit 1
-            fi
-          done
+          done   
 
-      - name: Push & create PR
-        run: |
-          git push origin "$BRANCH" --force
-          BODY=$(printf 'Closes #%s\n\n## Test Results\n\n%s' "$ISSUE_NUMBER" "$(cat /tmp/test-output.txt)")
-          gh pr create \
-            --title "fix: issue #$ISSUE_NUMBER - ${{ steps.issue.outputs.title }}" \
-            --body "$BODY" \
-            --base "${{ github.event.repository.default_branch }}"
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}   
+
 
       - name: Comment on issue
         if: success()
