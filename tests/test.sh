@@ -19,6 +19,8 @@ run "help flag -h"     ./main.sh -h
 run "help flag --help" ./main.sh --help
 run "gen openvpn"    ./main.sh -p openvpn
 run "gen wireguard"  ./main.sh -p wireguard
+run "gen wg shorthand"  ./main.sh -p wg
+run "gen ovpn shorthand"  ./main.sh -p ovpn
 run "connect openvpn"    ./main.sh -p openvpn --connect
 run "connect wireguard"  ./main.sh -p wireguard --connect
 run "gen+connect openvpn"    ./main.sh -p openvpn --connect --gen
