@@ -16,6 +16,17 @@ parse_args() {
         (($# >= 2)) || { echo "Missing value for --protocol" >&2; return 2; }
         protocol=$2
         shift 2
+        # Support shorthand aliases
+        case "$protocol" in
+          wg) protocol=wireguard ;;
+          ovpn) protocol=openvpn ;;
+        esac
+        ;;
+      -pw|--protocol-wg)
+        protocol="wireguard"
+        ;;
+      -po|--protocol-ovpn)
+        protocol="openvpn"
         ;;
       --server)
         (($# >= 2)) || { echo "Missing value for --server" >&2; return 2; }
@@ -111,6 +122,8 @@ Description:
 
 Required Arguments:
   --protocol openvpn|wireguard    VPN protocol to use (required unless using -d/--disconnect or -h/--help)
+  -pw, --protocol-wg            VPN protocol wireguard (shorthand)
+  -po, --protocol-ovpn          VPN protocol openvpn (shorthand)
 
 Options:
   --server TEXT                   Server name or city to select
