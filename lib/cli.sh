@@ -118,6 +118,18 @@ parse_args() {
         GEN=1
         shift
         ;;
+      --connect)
+        CONNECT=1
+        shift
+      ;;
+      -d|--disconnect)
+        DISCONNECT=1
+        shift
+      ;;
+      --all-servers)
+        ALL_SERVERS=1
+        shift
+      ;;
       -h|--help)
         print_help
         exit 0
