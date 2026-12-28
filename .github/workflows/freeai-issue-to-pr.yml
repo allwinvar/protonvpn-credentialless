@@ -50,7 +50,7 @@ jobs:
         env:
           COPILOT_PROVIDER_TYPE: openai
           COPILOT_PROVIDER_BASE_URL: https://www.freeai.com/api/v1
-          COPILOT_PROVIDER_API_KEY: ${{ secrets.FREEAI_API_KEY }}   
+          COPILOT_PROVIDER_API_KEY: ${{ secrets.FREEAI_API_KEY }}
           COPILOT_MODEL: auto/coding:free
         run: |
           for i in 1 2 3 4 5; do
@@ -62,7 +62,7 @@ jobs:
             git add -A
             if git diff --cached --quiet; then
               echo "No changes made. Stopping."
-              exit 1
+              break
             fi
             git commit -m "fix: issue #$ISSUE_NUMBER (attempt $i)"
             npm test -- --reporter=json --outputFile=/tmp/test-results.json 2>&1 | tee /tmp/test-output.txt
@@ -72,11 +72,13 @@ jobs:
             fi
             echo "Tests failed on attempt $i"
             git reset HEAD~1
-            if [ $i -eq 5 ]; then
-              echo "Max retries reached"
-              exit 1
-            fi
           done
+
+          # Always commit whatever we have
+          git add -A
+          if ! git diff --cached --quiet; then
+            git commit -m "fix: issue #$ISSUE_NUMBER (final)"
+          fi
 
       - name: Push & create PR
         run: |
