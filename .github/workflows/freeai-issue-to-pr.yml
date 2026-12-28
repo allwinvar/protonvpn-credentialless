@@ -52,7 +52,7 @@ jobs:
           COPILOT_PROVIDER_BASE_URL: https://www.freeai.com/api/v1
           COPILOT_PROVIDER_API_KEY: ${{ secrets.FREEAI_API_KEY }}   
           COPILOT_MODEL: auto/coding:free
-                run: |
+        run: |
           for i in 1 2 3 4 5; do
             echo "=== Attempt $i ==="
             copilot -p "Read /tmp/issue.md. Implement the fix. Write tests in tests/. Run tests. If tests fail, fix the code and re-run tests. Do not commit or push." \
@@ -84,16 +84,7 @@ jobs:
             git reset HEAD~1
           done   
 
-      - name: Push & create PR
-        run: |
-          git push origin "$BRANCH" --force
-          BODY=$(printf 'Closes #%s\n\n## Test Results\n\n%s' "$ISSUE_NUMBER" "$(cat /tmp/test-output.txt)")
-          gh pr create \
-            --title "fix: issue #$ISSUE_NUMBER - ${{ steps.issue.outputs.title }}" \
-            --body "$BODY" \
-            --base "${{ github.event.repository.default_branch }}"
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}   
+
 
       - name: Comment on issue
         if: success()
