@@ -56,9 +56,10 @@ jobs:
           for i in 1 2 3 4 5; do
             echo "=== Attempt $i ==="
             copilot -p "Read /tmp/issue.md. Implement the fix. Write tests in tests/. Run tests. If tests fail, fix the code and re-run tests. Do not commit or push." \
+              --autopilot \
               --allow-all-tools \
               --deny-tool='shell(git push)' \
-              --deny-tool='shell(git commit)'
+              --deny-tool='shell(git commit)' || true   
             git add -A
             if git diff --cached --quiet; then
               echo "No changes made. Stopping."
