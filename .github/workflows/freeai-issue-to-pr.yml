@@ -11,7 +11,7 @@ concurrency:
 jobs:
   implement:
     if: github.event.label.name == 'ready'  && github.event.issue.state == 'open'
-    timeout-minutes: 15
+    timeout-minutes: 120
     runs-on: ubuntu-latest
     permissions:
       contents: write
