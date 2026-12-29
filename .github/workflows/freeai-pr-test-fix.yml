@@ -1,0 +1,82 @@
+name: PR Test & Fix (FreeAI)
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+  workflow_dispatch:
+
+concurrency:
+  group: auto-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+
+jobs:
+  test-and-fix:
+    timeout-minutes: 120
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+
+    env:
+      PR_NUMBER: ${{ github.event.pull_request.number }}
+      BRANCH: ${{ github.event.pull_request.head.ref }}
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install deps
+        run: npm ci
+
+      - name: Install Copilot CLI
+        run: npm install -g @github/copilot
+
+      - name: Test & Fix (max 5 retries)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          COPILOT_PROVIDER_TYPE: openai
+          COPILOT_PROVIDER_BASE_URL: https://www.freeai.com/api/v1
+          COPILOT_PROVIDER_API_KEY: ${{ secrets.FREEAI_API_KEY }}
+          COPILOT_MODEL: auto/coding:free
+        run: |
+          for i in 1 2 3 4 5; do
+            echo "=== Test Attempt $i ==="
+            npm test -- --reporter=json --outputFile=/tmp/test-results.json 2>&1 | tee /tmp/test-output.txt
+            if [ $? -eq 0 ]; then
+              echo "Tests passed on attempt $i"
+              break
+            fi
+            echo "Tests failed on attempt $i. Fixing..."
+
+            copilot -p "Read /tmp/test-output.txt. Fix the failing tests. Run tests to verify. Do not commit or push." \
+              --autopilot \
+              --allow-all-tools \
+              --deny-tool='shell(git push)' \
+              --deny-tool='shell(git commit)' || true
+
+            git add -A
+            if git diff --cached --quiet; then
+              echo "No changes made. Stopping."
+              break
+            fi
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git commit -m "fix: auto-fix failing tests (attempt $i)"
+            git push origin HEAD:"$BRANCH" --force
+          done
+
+      - name: Comment on PR
+        if: always()
+        run: |
+          if [ -f /tmp/test-results.json ] && jq -e '.numPassedTests > 0 and .numFailedTests == 0' /tmp/test-results.json > /dev/null 2>&1; then
+            gh pr comment "$PR_NUMBER" --body "✅ All tests passing."
+          else
+            gh pr comment "$PR_NUMBER" --body "❌ Tests still failing after 5 fix attempts. See logs."
+          fi
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}   
