@@ -1,7 +1,7 @@
 #auth.sh
 
 create_session(){
-session_response=$(curl 'https://vpn-api.proton.me/auth/v4/sessions' \
+session_response=$(try_api_url "https://vpn-api.proton.me/auth/v4/sessions" \
   -X POST --cookie-jar cookie.jar \
   -H 'User-Agent: PVPN/5.18.75.1 (Android 12; Google Pixel 6)' \
   -H 'x-pm-appversion: android-vpn@5.18.75.1-dev+play' \
@@ -27,8 +27,7 @@ session_response=$(curl 'https://vpn-api.proton.me/auth/v4/sessions' \
         ]
       }
     }
-  }'
-)
+  }') || return 1
 
 umask 077
 
@@ -57,8 +56,7 @@ chmod 600 session_credentials.json
 get_credentialless_token(){
     x_pm_uid=$(jq -r '.UID' session_credentials.json)
 
-    credentialless=$(curl ${CURL_VERBOSE:+-v} ${CURL_NO_SILENT:--sS} \
-        --fail --connect-timeout 10 --retry 3 \
+    credentialless=$(try_api_url "https://vpn-api.proton.me/auth/v4/credentialless" \
         -X POST \
         -H 'User-Agent: PVPN/5.18.75.1 (Android 12; Google Pixel 6)' \
         -H 'x-pm-appversion: android-vpn@5.18.75.1-dev+play' \
@@ -67,8 +65,7 @@ get_credentialless_token(){
         -H 'Content-Type: application/json' \
         -H "x-pm-uid: $x_pm_uid" \
         -H "Authorization: Bearer $access_token" \
-        --data-raw '{"Payload":{"vpn-android-v4-challenge-0":{"type":"me.proton.core.challenge.data.frame.ChallengeFrame.Device","v":"5.18.75.1","appLang":"en","timezone":"America/New_York","deviceName":-148477506,"regionCode":"US","timezoneOffset":240,"isJailbreak":false,"preferredContentSize":"1.0","storageCapacity":128.0,"isDarkmodeOn":false,"keyboards":["com.google.android.inputmethod.latin"]}}}' \
-        'https://vpn-api.proton.me/auth/v4/credentialless')
+        --data-raw '{"Payload":{"vpn-android-v4-challenge-0":{"type":"me.proton.core.challenge.data.frame.ChallengeFrame.Device","v":"5.18.75.1","appLang":"en","timezone":"America/New_York","deviceName":-148477506,"regionCode":"US","timezoneOffset":240,"isJailbreak":false,"preferredContentSize":"1.0","storageCapacity":128.0,"isDarkmodeOn":false,"keyboards":["com.google.android.inputmethod.latin"]}}}') || return 1
 
     if printf '%s' "$credentialless" |
     jq -e '.Code == 1000 and (.AccessToken | type == "string" and length > 0)' >/dev/null
