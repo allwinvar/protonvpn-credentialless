@@ -16,6 +16,7 @@ source lib/connect.sh
 
 parse_args "$@"
 
+if [[ "$use_new_format" == "true" ]]; then
 # Determine the actual command to run
 # If vpn prefix was used, command is set from subcommand
 # Otherwise, determine from flags (backward compatibility)
@@ -67,3 +68,45 @@ case "$command" in
     exit 1
     ;;
 esac   
+
+# Legacy CLI: preserve original flag-based execution
+else
+  # Support the legacy standalone connect command too.
+  if [[ "$command" == "connect" ]]; then
+    CONNECT=1
+  fi
+
+  if (( DISCONNECT )); then
+    disconnect
+    exit 0
+  fi
+
+  if (( CONNECT && GEN )); then
+    check_requirements "$protocol"
+    WG_CONF="$output_file"
+    OVPN_CONF="$output_file"
+    VERB="${VERB:-1}"
+    run_flow "$protocol"
+  elif (( CONNECT )); then
+    OVPN_CONF="$output_file"
+    WG_CONF="$output_file"
+  else
+    check_requirements "$protocol"
+    WG_CONF="$output_file"
+    OVPN_CONF="$output_file"
+    VERB="${VERB:-1}"
+    run_flow "$protocol"
+  fi
+
+  if (( CONNECT )); then
+    if (( RANDOM_SERVER )); then
+      if [[ "$protocol" == wireguard ]]; then
+        connect_random_wireguard
+      fi
+    elif [[ "$protocol" == openvpn ]]; then
+      connect_openvpn
+    else
+      connect_wireguard
+    fi
+  fi
+fi
