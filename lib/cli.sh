@@ -31,6 +31,7 @@ parse_args() {
               ;;
             disconnect|disc)
               command="disconnect"
+              DISCONNECT=1
               shift
               ;;
             *)
@@ -114,8 +115,16 @@ parse_args() {
         RANDOM_SERVER=1
         shift
         ;;
+      --connect)
+        CONNECT=1
+        shift
+        ;;
       --gen)
         GEN=1
+        shift
+        ;;
+      --all-servers)
+        ALL_SERVERS=1
         shift
         ;;
       -h|--help)
