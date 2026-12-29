@@ -35,6 +35,16 @@ jobs:
 
       - name: Install Copilot CLI
         run: npm install -g @github/copilot
+      
+      - name: Fetch PR review comments
+        run: |
+          gh api repos/${{ github.repository }}/pulls/$PR_NUMBER/comments \
+            --jq '.[] | .body' > /tmp/review-comments.txt 2>/dev/null || echo "" > /tmp/review-comments.txt
+          gh api repos/${{ github.repository }}/pulls/$PR_NUMBER/reviews \
+            --jq '.[] | select(.body != null and .body != "") | .body' >> /tmp/review-comments.txt 2>/dev/null || true
+          echo "Review comments: $(wc -l < /tmp/review-comments.txt) lines"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}   
 
       - name: Test & Fix (max 5 retries)
         env:
