@@ -155,7 +155,21 @@ parse_args() {
   if (( DISCONNECT )); then
     return 0
   fi
+
+  # Legacy connect-only mode needs a configuration path too.
   if (( CONNECT && ! GEN )); then
+    if [[ -z "$output_file" ]]; then
+      if [[ "$protocol" == openvpn ]]; then
+        output_file="proton.ovpn"
+      else
+        output_file="proton-wg.conf"
+      fi
+    fi
+
+    case "$output_file" in
+      /*) ;;
+      *) output_file="$PWD/$output_file" ;;
+    esac
     return 0
   fi
   
