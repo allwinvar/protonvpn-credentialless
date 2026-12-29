@@ -5,18 +5,8 @@ get_keypair(){
 	# WireGuard config generation
 	# ============================================
 	
-	# Get EC keypair from Proton
-	key_response=$(curl ${CURL_VERBOSE:+-v} ${CURL_NO_SILENT:--sS} \
-	--fail --connect-timeout 10 --retry 3 \
-	-X GET \
-	-H "Authorization: Bearer $credentialless_access_token" \
-	-H "x-pm-uid: $x_pm_uid" \
-	-H "User-Agent: PVPN/5.18.75.1 (Android 12; Google Pixel 6)" \
-	-H "x-pm-appversion: android-vpn@5.18.75.1-dev+play" \
-	-H "x-pm-apiversion: 4" \
-	-H "Accept: application/vnd.protonmail.v1+json" \
-	"https://vpn-api.proton.me/vpn/v1/certificate/key/EC"
-	)|| return 1
+	# Get EC keypair from Proton with fallback
+	key_response=$(try_api_url "https://vpn-api.proton.me/vpn/v1/certificate/key/EC") || return 1
 	
 	# Extract full base64 (strip PEM headers, join all lines)
 	ec_pub_b64=$(echo "$key_response" | jq -r '.PublicKey' | grep -v -- '-----' | tr -d '\r\n')
@@ -27,18 +17,17 @@ get_keypair(){
 register_certificate(){
 	echo "WG server: $server_name ($server_city) — $server_ip"
 
-	# Register certificate
-	cert_response=$(curl ${CURL_VERBOSE:+-v} ${CURL_NO_SILENT:--sS} \
-  --fail --connect-timeout 10 --retry 3 \
-  -X POST \
-  -H "Authorization: Bearer $credentialless_access_token" \
-  -H "x-pm-uid: $x_pm_uid" \
-  -H "User-Agent: PVPN/5.18.75.1 (Android 12; Google Pixel 6)" \
-  -H "x-pm-appversion: android-vpn@5.18.75.1-dev+play" \
-  -H "x-pm-apiversion: 4" \
-  -H "Accept: application/vnd.protonmail.v1+json" \
-  -H "Content-Type: application/json" \
-  --data-raw "{
+	# Register certificate with fallback
+	cert_response=$(try_api_url "https://vpn-api.proton.me/vpn/v1/certificate" \
+    "-X" "POST" \
+    "-H" "Authorization: Bearer $credentialless_access_token" \
+    "-H" "x-pm-uid: $x_pm_uid" \
+    "-H" "User-Agent: PVPN/5.18.75.1 (Android 12; Google Pixel 6)" \
+    "-H" "x-pm-appversion: android-vpn@5.18.75.1-dev+play" \
+    "-H" "x-pm-apiversion: 4" \
+    "-H" "Accept: application/vnd.protonmail.v1+json" \
+    "-H" "Content-Type: application/json" \
+    --data-raw "{
     \"ClientPublicKey\": \"$ec_pub_b64\",
     \"Mode\": \"persistent\",
     \"DeviceName\": \"pvpn-client\",
@@ -48,9 +37,7 @@ register_certificate(){
       \"peerPublicKey\": \"$server_pub\",
       \"platform\": \"Linux\"
     }
-  }" \
-  "https://vpn-api.proton.me/vpn/v1/certificate"
-	)|| return 1
+  }") || return 1
 	
 	
 	
