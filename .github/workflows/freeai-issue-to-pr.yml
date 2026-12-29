@@ -10,7 +10,7 @@ concurrency:
 
 jobs:
   implement:
-    if: github.event.label.name == 'ready'  && github.event.issue.state == 'open'
+    if: github.event.label.name == 'ready' && github.event.issue.state == 'open'
     timeout-minutes: 120
     runs-on: ubuntu-latest
     permissions:
@@ -23,13 +23,30 @@ jobs:
       BRANCH: auto/issue-${{ github.event.issue.number }}
 
     steps:
-      - uses: actions/checkout@v4
+      - name: Skip if in review or in progress
+        id: check
+        run: |
+          STATUS=$(gh api repos/${{ github.repository }}/issues/$ISSUE_NUMBER --jq '.status.name // empty')
+          echo "Issue status: $STATUS"
+          if [ "$STATUS" == "In review" ] || [ "$STATUS" == "In progress" ]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "Issue is already in '$STATUS'. Skipping."
+          fi
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      - uses: actions/setup-node@v4
+      - name: Checkout
+        if: steps.check.outputs.skip != 'true'
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        if: steps.check.outputs.skip != 'true'
+        uses: actions/setup-node@v4
         with:
           node-version: 22
 
       - name: Get issue details
+        if: steps.check.outputs.skip != 'true'
         id: issue
         run: |
           gh issue view "$ISSUE_NUMBER" --json title,body --jq '.title + "\n" + .body' > /tmp/issue.md
@@ -38,37 +55,47 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Create feature branch
+        if: steps.check.outputs.skip != 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git checkout -B "$BRANCH"
 
       - name: Install Copilot CLI
+        if: steps.check.outputs.skip != 'true'
         run: npm install -g @github/copilot
 
       - name: Implement & test (max 5 retries)
+        if: steps.check.outputs.skip != 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           COPILOT_PROVIDER_TYPE: openai
           COPILOT_PROVIDER_BASE_URL: https://www.freeai.com/api/v1
-          COPILOT_PROVIDER_API_KEY: ${{ secrets.FREEAI_API_KEY }}   
+          COPILOT_PROVIDER_API_KEY: ${{ secrets.FREEAI_API_KEY }}
           COPILOT_MODEL: auto/coding:free
         run: |
           for i in 1 2 3 4 5; do
             echo "=== Attempt $i ==="
-            copilot -p "Read /tmp/issue.md. Implement the fix. Write tests in tests/. Run tests. If tests fail, fix the code and re-run tests. Do not commit or push." \
-              --autopilot \
-              --allow-all-tools \
-              --deny-tool='shell(git push)' \
-              --deny-tool='shell(git commit)' || true   
+            if [ $i -eq 1 ]; then
+              copilot -p "Read /tmp/issue.md. Implement the fix. Write tests in tests/. Run tests. If tests fail, fix the code and re-run tests. Do not commit or push." \
+                --autopilot \
+                --allow-all-tools \
+                --deny-tool='shell(git push)' \
+                --deny-tool='shell(git commit)' || true
+            else
+              copilot -p "Tests still failing. Read /tmp/test-output.txt. Fix the remaining failures. Run tests to verify. Do not commit or push." \
+                --continue \
+                --autopilot \
+                --allow-all-tools \
+                --deny-tool='shell(git push)' \
+                --deny-tool='shell(git commit)' || true
+            fi
             git add -A
             if git diff --cached --quiet; then
               echo "No changes made. Stopping."
               break
             fi
             git commit -m "fix: issue #$ISSUE_NUMBER (attempt $i)"
-
-            # Push & create/update PR after EVERY commit
             git push origin "$BRANCH" --force
             if [ $i -eq 1 ]; then
               gh pr create \
@@ -76,7 +103,6 @@ jobs:
                 --body "Closes #$ISSUE_NUMBER" \
                 --base "${{ github.event.repository.default_branch }}"
             fi
-
             npm test -- --reporter=json --outputFile=/tmp/test-results.json 2>&1 | tee /tmp/test-output.txt
             if [ $? -eq 0 ]; then
               echo "Tests passed on attempt $i"
@@ -84,14 +110,12 @@ jobs:
             fi
             echo "Tests failed on attempt $i"
             git reset HEAD~1
-          done   
-
-
+          done
 
       - name: Comment on issue
-        if: success()
+        if: success() && steps.check.outputs.skip != 'true'
         run: |
           gh issue comment "$ISSUE_NUMBER" \
             --body "✅ PR created. See linked PR for test results."
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}   
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}     
